@@ -2,48 +2,64 @@
 
 # 🤖 Job Application Agent
 
-An intelligent, modular Python system that automates job application workflows using LLMs, browser automation, and email integration.
+An intelligent, modular Python system that automates job application workflows using **FREE & OPEN-SOURCE** resources.
+
+**✓ No Paid APIs Required** - Uses Ollama (local LLM), Open-source OCR, and free Gmail API tier.
 
 ## Features
 
 - **Multi-Source Input**: Accept job information from LinkedIn URLs, images, or direct text
-- **OCR & Web Scraping**: Extract job details from images and LinkedIn using EasyOCR and Playwright
-- **Structured Data Extraction**: Parse job posts and resumes into structured JSON using GPT
+- **OCR & Web Scraping**: Extract job details from images (EasyOCR) and LinkedIn (Playwright)
+- **Structured Data Extraction**: Parse job posts and resumes using local LLMs (Ollama/Mistral)
 - **Intelligent Matching**: Compare resumes against job requirements using embeddings
 - **Personalized Cold Emails**: Generate professional, tailored emails for each job
-- **Gmail Integration**: Automatically send emails with resume attachments
+- **Gmail Integration**: Send emails with resume attachments (free tier)
 - **Application Tracking**: Track all applications in Excel and SQLite database
 - **Duplicate Detection**: Avoid applying to the same company/role multiple times
 - **Follow-ups**: Automated follow-up email management
-- **Comprehensive Logging**: Track all API calls, costs, and execution times
+- **Comprehensive Logging**: Track all operations, execution times, and costs (always $0)
+
+## FREE Technologies Used
+
+| Component | Technology | Cost |
+|-----------|-----------|------|
+| LLM | Ollama (local) + Mistral/Llama2 | FREE |
+| OCR | EasyOCR | FREE |
+| Web Scraping | Playwright | FREE |
+| Embeddings | Sentence-Transformers | FREE |
+| Email | Gmail API (free tier) | FREE |
+| Database | SQLite | FREE |
+| Vector Search | FAISS CPU | FREE |
+| Web Framework | Streamlit | FREE |
 
 ## Project Structure
 
 ```
 job_agent/
 ├── app.py                  # Entry point
-├── config.py              # Configuration management
-├── requirements.txt       # Python dependencies
-├── .env.template         # Environment variables template
+├── config.py              # Configuration (FREE resources only)
+├── requirements.txt       # Dependencies (all free/open-source)
+├── .env.template         # Environment variables (no paid API keys)
 │
 ├── agents/               # Individual agent modules
 │   ├── input_agent.py
-│   ├── ocr_agent.py
-│   ├── linkedin_agent.py
-│   ├── extractor_agent.py
-│   ├── resume_agent.py
-│   ├── matcher_agent.py
-│   ├── email_agent.py
-│   ├── sender_agent.py
+│   ├── ocr_agent.py      # EasyOCR
+│   ├── linkedin_agent.py # Playwright
+│   ├── extractor_agent.py # Local LLM
+│   ├── resume_agent.py    # Local LLM
+│   ├── matcher_agent.py   # Embeddings
+│   ├── email_agent.py     # Local LLM
+│   ├── sender_agent.py    # Gmail API
 │   ├── tracker_agent.py
 │   └── followup_agent.py
 │
 ├── utils/                # Utility modules
+│   ├── llm_client.py     # Ollama/HuggingFace client
 │   ├── database.py       # SQLAlchemy models
 │   ├── prompts.py        # LLM prompts
-│   ├── logger.py         # Logging configuration
+│   ├── logger.py         # Logging
 │   ├── helpers.py        # Helper functions
-│   └── constants.py      # Constants and settings
+│   └── constants.py      # Constants
 │
 ├── data/                 # Data storage
 │   ├── Job_Applications.xlsx
@@ -55,74 +71,121 @@ job_agent/
 └── output/               # Generated outputs
 ```
 
+## Prerequisites
+
+1. **Python 3.12+** (with venv)
+2. **Ollama** (for local LLM) - Download from https://ollama.ai
+3. **Gmail Account** (for email sending - free tier)
+
 ## Setup Instructions
 
-### 1. Create Virtual Environment
+### 1. Download & Install Ollama
 
 ```bash
-python3.12 -m venv venv
-source venv/bin/activate  # On macOS/Linux
-# or
-venv\Scripts\activate     # On Windows
+# macOS/Linux
+curl https://ollama.ai/install.sh | sh
+
+# Or download from: https://ollama.ai
 ```
 
-### 2. Install Dependencies
+### 2. Pull a Free Model
+
+```bash
+ollama pull mistral      # Recommended: ~4.1GB
+# OR
+ollama pull llama2       # Alternative: ~3.8GB
+# OR
+ollama pull neural-chat  # Lightweight: ~1.7GB
+```
+
+### 3. Run Ollama in Background
+
+```bash
+ollama serve
+# Leave this terminal running (Ollama will run on http://localhost:11434)
+```
+
+### 4. Create Python Virtual Environment
+
+```bash
+cd /path/to/Job_agent
+python3.12 -m venv venv
+source venv/bin/activate  # macOS/Linux
+# or
+venv\Scripts\activate     # Windows
+```
+
+### 5. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Configure Environment Variables
+### 6. Configure Environment
 
 ```bash
 cp .env.template .env
-# Edit .env with your API keys and settings
+# Edit .env with your Gmail settings
 ```
 
-### 4. Initialize Database
+### 7. Set Up Gmail API (Free Tier)
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com)
+2. Create a new project
+3. Enable Gmail API
+4. Create OAuth 2.0 credentials (Desktop application)
+5. Download credentials.json and place in project root
+6. On first run, you'll be prompted to authenticate
+
+### 8. Initialize Database
 
 ```bash
 python app.py
 ```
 
-## Configuration
+## Configuration (.env file)
 
-Edit `.env` with the following:
+```ini
+# LLM Configuration (All FREE)
+LLM_PROVIDER=ollama              # Use local Ollama
+LLM_MODEL=mistral               # or llama2, neural-chat
 
-- **OpenAI API**
-  - `OPENAI_API_KEY`: Your OpenAI API key
-  - `OPENAI_MODEL`: Model to use (gpt-4, gpt-3.5-turbo, etc.)
+# Ollama Server (runs locally on your machine)
+OLLAMA_BASE_URL=http://localhost:11434
 
-- **Gmail API**
-  - `GMAIL_SENDER_EMAIL`: Email to send from
-  - `GMAIL_CREDENTIALS_PATH`: Path to Gmail credentials JSON
+# Gmail (Free tier)
+GMAIL_SENDER_EMAIL=your_email@gmail.com
+GMAIL_CREDENTIALS_PATH=credentials.json
+GMAIL_TOKEN_PATH=token.pickle
 
-- **Database**
-  - `DATABASE_URL`: SQLite connection string
+# Database (SQLite - FREE)
+DATABASE_URL=sqlite:///data/job_tracker.db
 
-- **Resume**
-  - `RESUME_PATH`: Path to your resume PDF
+# Embeddings (FREE & Open Source)
+EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+EMBEDDING_DEVICE=cpu
+```
 
 ## Workflow Architecture
 
 ```
 Input (URL/Image/Text)
     ↓
-Extract Job Info (OCR/LinkedIn/Direct)
+Extract Job Info (OCR/LinkedIn using FREE tools)
     ↓
-Parse Job Details (GPT Extractor)
+Parse Job Details (Local LLM - Mistral/Llama2)
     ↓
-Parse Resume (Resume Agent)
+Parse Resume (Local LLM + PyMuPDF)
     ↓
-Calculate Match Score (Matcher Agent)
+Calculate Match Score (FAISS + Embeddings)
     ↓
-Generate Email (Email Agent)
+Generate Email (Local LLM)
     ↓
 Human Approval (Optional)
     ↓
-Send Email (Gmail)
+Send Email (Gmail Free Tier)
     ↓
-Track Application (Excel + DB)
+Track Application (SQLite + Excel)
     ↓
 Schedule Follow-ups
 ```
@@ -131,19 +194,19 @@ Schedule Follow-ups
 
 ### Phase 1: Core Setup ✅
 - [x] Project structure
-- [x] Configuration management
-- [x] Database models
+- [x] Configuration management (FREE resources only)
+- [x] Database models (SQLite)
 - [x] Utility modules
-- [ ] Virtual environment setup
+- [x] LLM client (Ollama/HuggingFace support)
 
 ### Phase 2: Agent Implementation
 - [ ] Input Agent
 - [ ] OCR Agent (EasyOCR)
 - [ ] LinkedIn Agent (Playwright)
-- [ ] Job Extractor (GPT)
-- [ ] Resume Parser (PyMuPDF + GPT)
-- [ ] Matcher Agent (Embeddings)
-- [ ] Email Generator (GPT)
+- [ ] Job Extractor (Local LLM)
+- [ ] Resume Parser (PyMuPDF + Local LLM)
+- [ ] Matcher Agent (Embeddings + FAISS)
+- [ ] Email Generator (Local LLM)
 - [ ] Email Sender (Gmail API)
 
 ### Phase 3: Orchestration
@@ -156,104 +219,139 @@ Schedule Follow-ups
 - [ ] Streamlit dashboard
 - [ ] Application history
 - [ ] Analytics and reporting
-- [ ] Cost tracking
+- [ ] Cost tracking (always $0 ✓)
 
-## Usage
+## Usage Example
 
 ```python
-from agents import (
-    input_agent,
-    ocr_agent,
-    job_extractor_agent,
-    resume_agent,
-    matcher_agent,
-    email_generator_agent,
-    email_sender_agent,
+from utils.llm_client import llm_client
+
+# Generate text with local LLM (FREE, runs on your machine)
+response = llm_client.generate(
+    prompt="Extract job requirements from this posting: ...",
+    system_prompt="You are a job posting analyzer."
 )
 
-# Example workflow
-job_text = ocr_agent.process("path/to/job_image.png")
-job_data = job_extractor_agent.process(job_text["raw_text"])
-resume_data = resume_agent.process("path/to/resume.pdf")
-match_analysis = matcher_agent.process(resume_data, job_data)
-email = email_generator_agent.process(resume_data, job_data, match_analysis)
+# Generate JSON response
+json_response = llm_client.generate_json(
+    prompt="Convert to JSON format...",
+    system_prompt="Return valid JSON only."
+)
 ```
-
-## API Integrations
-
-- **OpenAI GPT**: Job/resume parsing, email generation
-- **Gmail API**: Send emails with attachments
-- **LinkedIn**: Web scraping via Playwright
-- **Google Drive** (Optional): Resume storage
 
 ## Database Schema
 
 ### job_applications
 - Application metadata (company, role, email)
 - Match scores and skill analysis
-- Email status and Gmail message ID
+- Email status
 - Application history and remarks
 
 ### email_logs
 - Email sending records
 - Delivery status
-- Error handling
+- Error tracking
 
 ### api_call_logs
-- API usage tracking
-- Cost calculation
-- Performance metrics
+- Operation tracking
+- Execution times
+- All operations are FREE
 
 ## Technologies
 
-- **LLM Framework**: LangChain + LangGraph
-- **OCR**: EasyOCR or GPT Vision
-- **Web Scraping**: Playwright
-- **Email**: Gmail API
-- **Database**: SQLAlchemy + SQLite
-- **Data Processing**: Pandas, PyMuPDF
-- **UI**: Streamlit
-- **APIs**: OpenAI, Google
+| Category | Technology | Type |
+|----------|-----------|------|
+| LLM | Ollama + Mistral | Open Source |
+| OCR | EasyOCR | Open Source |
+| Web Scraping | Playwright | Open Source |
+| Embeddings | Sentence-Transformers | Open Source |
+| Email | Gmail API | Free Tier |
+| Database | SQLAlchemy + SQLite | Open Source |
+| Data Processing | Pandas, PyMuPDF | Open Source |
+| Vector Search | FAISS | Open Source |
+| Web Framework | Streamlit | Open Source |
+| Orchestration | LangChain + LangGraph | Open Source |
+
+## Cost Breakdown
+
+```
+Ollama (Local LLM):        $0 (runs on your machine)
+OCR (EasyOCR):             $0 (open source)
+Web Scraping (Playwright): $0 (open source)
+Embeddings:                $0 (open source)
+Gmail API:                 $0 (free tier - 15 GB storage)
+Database (SQLite):         $0 (local file)
+Vector Search (FAISS):     $0 (open source)
+
+TOTAL COST: $0 ✓
+```
+
+## Performance Tips
+
+1. **Local LLM Speed**: Mistral is ~4GB and fast. Llama2 is slightly slower.
+2. **CPU vs GPU**: Add `EMBEDDING_DEVICE=cuda` if you have NVIDIA GPU for faster embeddings
+3. **Batch Processing**: Group similar jobs to reduce LLM calls
+4. **Caching**: Cache job descriptions to avoid re-parsing
+5. **Rate Limiting**: Gmail has rate limits (~500 emails/day free tier)
+
+## Troubleshooting
+
+### Ollama Connection Error
+```
+Error: Cannot connect to Ollama at http://localhost:11434
+Solution: 
+  1. Make sure Ollama is running in another terminal
+  2. Run: ollama serve
+  3. Pull a model: ollama pull mistral
+```
+
+### Gmail Authentication
+```
+Solution:
+  1. Delete token.pickle file
+  2. Run app again - it will prompt for Gmail login
+  3. Follow the browser authentication flow
+```
+
+### Out of Memory
+```
+Solution:
+  1. Use smaller model: ollama pull neural-chat
+  2. Or: Set EMBEDDING_DEVICE=cpu (if using GPU)
+  3. Process jobs in smaller batches
+```
 
 ## Best Practices
 
-1. **Batch Processing**: Group applications by similarity to reduce API calls
-2. **Rate Limiting**: Respect Gmail and OpenAI rate limits
-3. **Duplicate Prevention**: Always check before applying
-4. **Email Personalization**: Mention specific skills and company details
-5. **Error Handling**: Log all failures and allow retries
-6. **Cost Monitoring**: Track token usage and API costs
-7. **Approval Workflow**: Include human review before sending emails
+1. **Batch Operations**: Group similar jobs together
+2. **Resume Quality**: Keep your resume updated and well-formatted
+3. **Email Personalization**: Review generated emails before sending
+4. **Application Tracking**: Check your Excel sheet regularly
+5. **Follow-up Timing**: Wait 7-14 days before follow-up emails
+6. **Duplicate Prevention**: Always check existing applications
+7. **Local First**: Keep all LLM processing local (faster + private)
 
-## Error Handling
+## Privacy & Security
 
-All agents return consistent error responses:
-
-```python
-{
-    "status": "error",
-    "errors": ["Error message here"]
-}
-```
-
-## Logging
-
-Logs are stored in `data/logs/` directory with separate files for each module.
+✓ All LLM processing happens locally on your machine
+✓ No data sent to external APIs (except Gmail)
+✓ SQLite database stored locally
+✓ Resume stays on your machine
+✓ Email credentials managed through OAuth 2.0
 
 ## Future Enhancements
 
-- [ ] Multi-resume support for different roles
+- [ ] Multi-resume support
 - [ ] Salary negotiation suggestions
-- [ ] Interview preparation materials
-- [ ] LinkedIn connection requests after email
-- [ ] Interview scheduling integration
+- [ ] Interview preparation
+- [ ] LinkedIn connection automation
 - [ ] Offer comparison tool
 - [ ] Personal branding optimization
-- [ ] Networking recommendations
+- [ ] Advanced analytics dashboard
 
 ## Contributing
 
-Each agent module has TODO markers for implementation. Start with Phase 2 agents.
+Each agent module has TODO markers. Start with Phase 2 implementation.
 
 ## License
 
@@ -261,4 +359,11 @@ MIT
 
 ## Support
 
-For issues or questions, check the logs in `data/logs/` directory.
+For issues:
+1. Check logs in `data/logs/`
+2. Verify Ollama is running
+3. Make sure .env is configured
+4. Check Gmail credentials
+
+**Remember: Everything runs locally and FREE! 🎉**
+

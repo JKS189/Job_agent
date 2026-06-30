@@ -1,6 +1,7 @@
 """
 Main Application Entry Point
-Job Application Agent - Automated job application workflow using LangGraph
+Job Application Agent - Automated job application workflow using FREE & OPEN-SOURCE tools
+Using: Ollama (local LLM), Playwright, EasyOCR, SQLite, Gmail API
 """
 
 import sys
@@ -25,16 +26,12 @@ def main():
         app_logger.info("✓ Database initialized")
         
         # Validate configuration
-        Config.validate()
-        app_logger.info("✓ Configuration validated")
-        
-        # Print startup info
         print("\n" + "="*60)
         print(f"🤖 {Config.APP_NAME}")
         print("="*60)
+        print("✓ FREE & OPEN-SOURCE Resources Only")
         print(f"Environment: {'DEBUG' if Config.DEBUG else 'PRODUCTION'}")
-        print(f"Database: {Config.DATABASE_URL}")
-        print(f"Model: {Config.OPENAI_MODEL}")
+        Config.validate()
         print("="*60 + "\n")
         
         app_logger.info("Application started successfully")
@@ -43,21 +40,23 @@ def main():
         # For now, just print available agents
         print("Available Agents:")
         print("- input_agent: Accepts LinkedIn URL, Image, or Resume")
-        print("- ocr_agent: Extracts text from job posting images")
-        print("- linkedin_agent: Extracts LinkedIn job post text")
-        print("- job_extractor_agent: Parses and extracts structured job info")
-        print("- resume_agent: Parses resume and extracts structured info")
-        print("- matcher_agent: Compares resume against job requirements")
-        print("- email_generator_agent: Creates personalized cold emails")
+        print("- ocr_agent: Extracts text from job posting images (EasyOCR)")
+        print("- linkedin_agent: Extracts LinkedIn job post text (Playwright)")
+        print("- job_extractor_agent: Parses job info (Local LLM)")
+        print("- resume_agent: Parses resume and extracts info (Local LLM)")
+        print("- matcher_agent: Compares resume vs job (Embeddings)")
+        print("- email_generator_agent: Creates personalized emails (Local LLM)")
         print("- email_sender_agent: Sends emails via Gmail API")
         print("- tracker_agent: Updates Excel and database")
         print("- followup_agent: Manages follow-up emails\n")
         
         print("Next Steps:")
-        print("1. Copy .env.template to .env and fill in your API keys")
-        print("2. Implement individual agent modules (each has TODO markers)")
-        print("3. Set up LangGraph workflow orchestration")
-        print("4. Build Streamlit interface for user interactions\n")
+        print("1. Install Ollama: https://ollama.ai")
+        print("2. Run: ollama pull mistral (or your preferred model)")
+        print("3. Copy .env.template to .env and configure")
+        print("4. Implement individual agent modules (each has TODO markers)")
+        print("5. Set up LangGraph workflow orchestration")
+        print("6. Build Streamlit interface for user interactions\n")
         
     except Exception as e:
         app_logger.error(f"Application startup error: {str(e)}")
@@ -66,3 +65,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
