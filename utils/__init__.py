@@ -10,6 +10,7 @@ from .helpers import (
 )
 from .database import JobApplication, EmailLog, APICallLog, init_db, get_session
 from .prompts import get_system_prompt, get_email_template
+from .llm_client import llm_client
 from .constants import *
 
 __all__ = [
@@ -26,4 +27,5 @@ __all__ = [
     "get_session",
     "get_system_prompt",
     "get_email_template",
+    "llm_client",
 ]
